@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Endpoint Posture{% endblock %} · Endpoint Security Posture Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><a class="brand" href="{{ url_for('dashboard') }}">🛡️ Endpoint Security Posture Platform</a>
+<nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('device_list') }}">Devices</a>
+<a href="{{ url_for('task_list') }}">Tasks</a><a href="{{ url_for('reports_page') }}">Reports</a>
+<a href="{{ url_for('history') }}">History</a></nav>
+<form method="post" action="{{ url_for('load_demo') }}" onsubmit="return confirm('Replace all data with DEMO data?')">
+<button type="submit">Load DEMO data</button></form></header>
+<main>{% if error %}<p class="error">{{ error }}</p>{% endif %}{% block content %}{% endblock %}</main>
+<footer><img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature" class="signature">
+<p>By KADIM Mohamed · Defensive use on devices you own or manage only. Nothing is scanned.</p></footer>
+</body></html>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Devices{% endblock %}{% block content %}
+<h1>Devices ({{ devices|length }})</h1>
+<form method="get" class="inline"><input name="q" placeholder="Search hostname or owner" value="{{ request.args.get('q','') }}">
+<select name="status"><option value="">Any status</option>{% for s in statuses %}<option {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="os"><option value="">Any OS</option>{% for o in oses %}<option {% if request.args.get('os')==o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+<button>Filter</button></form>
+<table><tr><th>Hostname</th><th>Type</th><th>OS</th><th>Department</th><th>Owner</th><th>Score</th><th>Compliance</th><th>Status</th></tr>
+{% for d in devices %}<tr><td><a href="{{ url_for('device_detail', device_id=d.id) }}">{{ d.hostname }}</a></td>
+<td>{{ d.device_type }}</td><td>{{ d.os }}</td><td>{{ d.department }}</td><td>{{ d.owner }}</td>
+<td><b>{{ d.score }}</b> ({{ d.grade }})</td><td><span class="badge {{ d.compliance }}">{{ d.compliance }}</span></td><td>{{ d.status }}</td></tr>
+{% else %}<tr><td colspan="8">No devices. Load DEMO data or add one below.</td></tr>{% endfor %}</table>
+<h2>Add device</h2><form method="post" class="form">
+<label>Hostname * <input name="hostname" required value="{{ d.hostname if d else '' }}"></label>
+<label>Type <select name="device_type">{% for t in types %}<option {% if d and d.device_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>OS <select name="os">{% for o in oses %}<option {% if d and d.os==o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></label>
+<label>OS version <input name="os_version" value="{{ d.os_version if d else '' }}"></label>
+<label>Department <input name="department" value="{{ d.department if d else '' }}"></label>
+<label>Owner <input name="owner" value="{{ d.owner if d else '' }}"></label>
+<label>Location <input name="location" value="{{ d.location if d else '' }}"></label>
+<label>Status <select name="status">{% for s in statuses %}<option {% if d and d.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Last seen <input type="date" name="last_seen" value="{{ d.last_seen if d else '' }}"></label>
+<label>Notes <input name="notes" value="{{ d.notes if d else '' }}"></label>
+
+<fieldset><legend>Posture checks</legend>
+<label><input type="checkbox" name="disk_encryption" {% if d and d.disk_encryption %}checked{% endif %}> Disk encryption</label>
+<label><input type="checkbox" name="firewall" {% if d and d.firewall %}checked{% endif %}> Firewall</label>
+<label><input type="checkbox" name="antivirus" {% if d and d.antivirus %}checked{% endif %}> Antivirus</label>
+<label><input type="checkbox" name="screen_lock" {% if d and d.screen_lock %}checked{% endif %}> Screen lock</label>
+<label><input type="checkbox" name="backup" {% if d and d.backup %}checked{% endif %}> Backup</label>
+<label><input type="checkbox" name="edr" {% if d and d.edr %}checked{% endif %}> EDR agent</label>
+<label>Patch age (days) <input type="number" name="patch_age_days" min="0" value="{{ d.patch_age_days if d and d.patch_age_days is not none else '' }}"></label>
+<label>Local admin users <input type="number" name="admin_users" min="0" value="{{ d.admin_users if d and d.admin_users is not none else '' }}"></label>
+</fieldset>
+<button type="submit">Add device</button></form>{% endblock %}

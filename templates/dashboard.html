@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<h1>Dashboard <small>({{ today }})</small></h1>
+<section class="cards">
+<div class="card big"><span>Organisation score</span><strong>{{ m.org_score }}/100</strong><em>Grade {{ m.org_grade }}</em></div>
+<div class="card"><span>Devices</span><strong>{{ m.total_devices }}</strong><em>{{ m.active_devices }} active</em></div>
+<div class="card ok"><span>Compliant</span><strong>{{ m.compliant }}</strong></div>
+<div class="card warn"><span>At-risk</span><strong>{{ m.at_risk }}</strong></div>
+<div class="card bad"><span>Non-compliant</span><strong>{{ m.non_compliant }}</strong></div>
+<div class="card"><span>Open tasks</span><strong>{{ m.open_tasks }}</strong><em>{{ m.overdue_tasks }} overdue</em></div>
+<div class="card bad"><span>Unencrypted</span><strong>{{ m.unencrypted }}</strong></div>
+<div class="card bad"><span>No antivirus</span><strong>{{ m.no_antivirus }}</strong></div>
+<div class="card warn"><span>Stale patches &gt;30d</span><strong>{{ m.stale_patches }}</strong></div>
+</section>
+{% if m.total_devices == 0 %}<p class="notice">No devices yet. Click <b>Load DEMO data</b> or add a device.</p>{% endif %}
+<div class="grid">
+<section><h2>Devices by OS</h2><ul>{% for k,v in m.by_os.items() %}<li>{{ k }}: <b>{{ v }}</b></li>{% else %}<li>None</li>{% endfor %}</ul>
+<h2>By department</h2><ul>{% for k,v in m.by_department.items() %}<li>{{ k }}: <b>{{ v }}</b></li>{% else %}<li>None</li>{% endfor %}</ul>
+<h2>Most common failed checks</h2><ul>{% for k,v in m.check_failures.items() %}<li>{{ k }}: <b>{{ v }}</b></li>{% else %}<li>None</li>{% endfor %}</ul></section>
+<section><h2>Worst devices</h2><table><tr><th>Hostname</th><th>Score</th><th>Status</th></tr>
+{% for d in m.worst_devices %}<tr><td><a href="{{ url_for('device_detail', device_id=d.id) }}">{{ d.hostname }}</a></td>
+<td>{{ d.score }}</td><td><span class="badge {{ d.compliance }}">{{ d.compliance }}</span></td></tr>{% else %}<tr><td colspan="3">None</td></tr>{% endfor %}</table>
+<h2>Overdue tasks</h2><ul>{% for t in overdue %}<li>[{{ t.priority }}] {{ t.title }} (due {{ t.due_date }})</li>{% else %}<li>None. Good work.</li>{% endfor %}</ul></section>
+<section><h2>Recent activity</h2><ul>{% for a in audit %}<li>{{ a.ts }} — {{ a.action }} {{ a.detail }}</li>{% else %}<li>No activity yet</li>{% endfor %}</ul></section>
+</div>{% endblock %}

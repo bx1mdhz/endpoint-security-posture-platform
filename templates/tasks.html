@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Tasks{% endblock %}{% block content %}
+<h1>Remediation tasks ({{ tasks|length }})</h1>
+<form method="post"><input type="hidden" name="action" value="generate_all">
+<button>Generate tasks from all active devices</button></form>
+<p><a href="{{ url_for('task_list') }}">All</a> · <a href="{{ url_for('task_list', status='open') }}">Open</a> ·
+<a href="{{ url_for('task_list', status='done') }}">Done</a></p>
+<table><tr><th>Task</th><th>Device</th><th>Priority</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr>
+{% for t in tasks %}<tr class="{% if t.overdue %}overdue{% endif %}"><td>{{ t.title }}</td><td>{{ t.hostname or '-' }}</td>
+<td>{{ t.priority }}</td><td>{{ t.assignee or '-' }}</td><td>{{ t.due_date or '-' }}{% if t.overdue %} <b>OVERDUE</b>{% endif %}</td>
+<td>{{ t.status }}</td><td>
+{% if t.status == 'open' %}<form method="post" action="{{ url_for('task_action', task_id=t.id, action='complete') }}"><button>Complete</button></form>
+{% else %}<form method="post" action="{{ url_for('task_action', task_id=t.id, action='reopen') }}"><button>Reopen</button></form>{% endif %}
+<form method="post" action="{{ url_for('task_action', task_id=t.id, action='delete') }}"><button class="danger">Delete</button></form>
+</td></tr>{% else %}<tr><td colspan="7">No tasks.</td></tr>{% endfor %}</table>
+<h2>Add task</h2><form method="post" class="form">
+<label>Title * <input name="title" required></label>
+<label>Device <select name="device_id"><option value="">— none —</option>
+{% for d in devices %}<option value="{{ d.id }}">{{ d.hostname }}</option>{% endfor %}</select></label>
+<label>Priority <select name="priority">{% for p in priorities %}<option>{{ p }}</option>{% endfor %}</select></label>
+<label>Assignee <input name="assignee"></label>
+<label>Due date <input type="date" name="due_date"></label>
+<button>Add task</button></form>{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}{{ d.hostname }}{% endblock %}{% block content %}
+<h1>{{ d.hostname }} <span class="badge {{ d.compliance }}">{{ d.compliance }}</span></h1>
+<p>Score <b>{{ d.score }}/100</b> (grade {{ d.grade }}) · {{ d.device_type }} · {{ d.os }} {{ d.os_version }} ·
+{{ d.department }} · owner {{ d.owner or '-' }} · {{ d.location }} · status {{ d.status }} · last seen {{ d.last_seen or '-' }}</p>
+{% if d.notes %}<p>{{ d.notes }}</p>{% endif %}
+<h2>Posture checks</h2><table><tr><th>Check</th><th>Result</th><th>Points</th><th>Detail</th><th>Fix</th></tr>
+{% for f in d.findings %}<tr><td>{{ f.label }}</td><td><span class="badge {{ f.status }}">{{ f.status }}</span></td>
+<td>{{ f.points }}/{{ f.max_points }}</td><td>{{ f.detail }}</td><td>{{ f.remediation if f.status != 'pass' else '—' }}</td></tr>{% endfor %}</table>
+<form method="post"><input type="hidden" name="action" value="generate_tasks">
+<button>Create remediation tasks for failed checks</button></form>
+<h2>Tasks for this device</h2><ul>{% for t in tasks %}<li>[{{ t.status }}] [{{ t.priority }}] {{ t.title }} (due {{ t.due_date or '-' }})</li>
+{% else %}<li>No tasks.</li>{% endfor %}</ul>
+<h2>Edit device</h2><form method="post" class="form">
+<label>Hostname * <input name="hostname" required value="{{ d.hostname if d else '' }}"></label>
+<label>Type <select name="device_type">{% for t in types %}<option {% if d and d.device_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>OS <select name="os">{% for o in oses %}<option {% if d and d.os==o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></label>
+<label>OS version <input name="os_version" value="{{ d.os_version if d else '' }}"></label>
+<label>Department <input name="department" value="{{ d.department if d else '' }}"></label>
+<label>Owner <input name="owner" value="{{ d.owner if d else '' }}"></label>
+<label>Location <input name="location" value="{{ d.location if d else '' }}"></label>
+<label>Status <select name="status">{% for s in statuses %}<option {% if d and d.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Last seen <input type="date" name="last_seen" value="{{ d.last_seen if d else '' }}"></label>
+<label>Notes <input name="notes" value="{{ d.notes if d else '' }}"></label>
+
+<fieldset><legend>Posture checks</legend>
+<label><input type="checkbox" name="disk_encryption" {% if d and d.disk_encryption %}checked{% endif %}> Disk encryption</label>
+<label><input type="checkbox" name="firewall" {% if d and d.firewall %}checked{% endif %}> Firewall</label>
+<label><input type="checkbox" name="antivirus" {% if d and d.antivirus %}checked{% endif %}> Antivirus</label>
+<label><input type="checkbox" name="screen_lock" {% if d and d.screen_lock %}checked{% endif %}> Screen lock</label>
+<label><input type="checkbox" name="backup" {% if d and d.backup %}checked{% endif %}> Backup</label>
+<label><input type="checkbox" name="edr" {% if d and d.edr %}checked{% endif %}> EDR agent</label>
+<label>Patch age (days) <input type="number" name="patch_age_days" min="0" value="{{ d.patch_age_days if d and d.patch_age_days is not none else '' }}"></label>
+<label>Local admin users <input type="number" name="admin_users" min="0" value="{{ d.admin_users if d and d.admin_users is not none else '' }}"></label>
+</fieldset>
+<button type="submit">Save changes</button></form>
+<form method="post" onsubmit="return confirm('Delete this device and its tasks?')">
+<input type="hidden" name="action" value="delete"><button class="danger">Delete device</button></form>
+{% endblock %}
